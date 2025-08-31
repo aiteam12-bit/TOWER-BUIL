@@ -1,0 +1,36 @@
+{
+  "name": "data-collection-form",
+  "version": "1.0.0",
+  "description": "A modern, responsive web form for collecting user information including name, email, and phone number",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "serve": "npx http-server -p 8000",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "form",
+    "data-collection",
+    "html",
+    "css",
+    "javascript",
+    "responsive",
+    "validation"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/data-collection-form.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/data-collection-form/issues"
+  },
+  "homepage": "https://github.com/yourusername/data-collection-form#readme",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}
+
+
+
