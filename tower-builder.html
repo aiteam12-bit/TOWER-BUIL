@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tower Builder - Stack the Floors!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .registration-form {
+            text-align: center;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .registration-form h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+
+        .registration-form p {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .player-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .score-item {
+            color: #333;
+        }
+
+        .game-area {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #B0E0E6 50%, #F0F8FF 100%);
+            border: 3px solid #e1e5e9;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .sky-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #87CEEB 0%, #B0E0E6 50%, #F0F8FF 100%);
+            z-index: 1;
+        }
+
+        .clouds {
+            position: absolute;
+            top: 20px;
+            left: 10%;
+            width: 80px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            z-index: 2;
+            animation: cloudFloat 20s linear infinite;
+        }
+
+        .clouds::before {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: 15px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+        }
+
+        .clouds::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+        }
+
+        .clouds2 {
+            position: absolute;
+            top: 60px;
+            right: 15%;
+            width: 60px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 15px;
+            z-index: 2;
+            animation: cloudFloat2 25s linear infinite;
+        }
+
+        .clouds2::before {
+            content: '';
+            position: absolute;
+            top: -12px;
+            left: 10px;
+            width: 35px;
+            height: 35px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+        }
+
+        .clouds2::after {
+            content: '';
+            position: absolute;
+            top: -8px;
+            right: 8px;
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+        }
+
+        .skyscrapers {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            z-index: 3;
+        }
+
+        .skyscraper-spire {
+            position: absolute;
+            bottom: 0;
+            background: linear-gradient(to top, #1a252f 0%, #2c3e50 100%);
+            border: 1px solid #0f1419;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .skyscraper-spire::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 10px;
+            background: linear-gradient(to top, #f39c12, #e67e22);
+            border-radius: 1px;
+        }
+
+        .skyscraper-spire1 {
+            left: 20%;
+            width: 3px;
+            height: 220px;
+        }
+
+        .skyscraper-spire2 {
+            left: 57%;
+            width: 4px;
+            height: 240px;
+        }
+
+        .skyscraper-spire3 {
+            left: 85%;
+            width: 3px;
+            height: 210px;
+        }
+
+        .skyscraper {
+            position: absolute;
+            bottom: 0;
+            background: linear-gradient(to top, #1a252f 0%, #2c3e50 20%, #34495e 60%, #5d6d7e 100%);
+            border: 2px solid #0f1419;
+            box-shadow: 
+                inset 0 0 20px rgba(0, 0, 0, 0.3),
+                0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .skyscraper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 8px,
+                    rgba(255, 255, 255, 0.05) 8px,
+                    rgba(255, 255, 255, 0.05) 10px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 12px,
+                    rgba(255, 255, 255, 0.08) 12px,
+                    rgba(255, 255, 255, 0.08) 14px
+                );
+        }
+
+        .skyscraper::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+        }
+
+        .skyscraper1 {
+            left: 8%;
+            width: 40px;
+            height: 180px;
+        }
+
+        .skyscraper1::before {
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 6px,
+                    rgba(255, 255, 255, 0.08) 6px,
+                    rgba(255, 255, 255, 0.08) 8px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 10px,
+                    rgba(255, 255, 255, 0.1) 10px,
+                    rgba(255, 255, 255, 0.1) 12px
+                );
+        }
+
+        .skyscraper2 {
+            left: 22%;
+            width: 35px;
+            height: 160px;
+        }
+
+        .skyscraper2::before {
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 5px,
+                    rgba(255, 255, 255, 0.06) 5px,
+                    rgba(255, 255, 255, 0.06) 7px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 8px,
+                    rgba(255, 255, 255, 0.09) 8px,
+                    rgba(255, 255, 255, 0.09) 10px
+                );
+        }
+
+        .skyscraper3 {
+            left: 36%;
+            width: 45px;
+            height: 200px;
+        }
+
+        .skyscraper3::before {
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 7px,
+                    rgba(255, 255, 255, 0.07) 7px,
+                    rgba(255, 255, 255, 0.07) 9px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 12px,
+                    rgba(255, 255, 255, 0.11) 12px,
+                    rgba(255, 255, 255, 0.11) 14px
+                );
+        }
+
+        .skyscraper4 {
+            left: 50%;
+            width: 30px;
+            height: 140px;
+        }
+
+        .skyscraper4::before {
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 4px,
+                    rgba(255, 255, 255, 0.05) 4px,
+                    rgba(255, 255, 255, 0.05) 6px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 7px,
+                    rgba(255, 255, 255, 0.08) 7px,
+                    rgba(255, 255, 255, 0.08) 9px
+                );
+        }
+
+        .skyscraper5 {
+            left: 64%;
+            width: 50px;
+            height: 190px;
+        }
+
+        .skyscraper5::before {
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 8px,
+                    rgba(255, 255, 255, 0.09) 8px,
+                    rgba(255, 255, 255, 0.09) 10px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 11px,
+                    rgba(255, 255, 255, 0.12) 11px,
+                    rgba(255, 255, 255, 0.12) 13px
+                );
+        }
+
+        .skyscraper6 {
+            left: 78%;
+            width: 35px;
+            height: 170px;
+        }
+
+        .skyscraper6::before {
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 5px,
+                    rgba(255, 255, 255, 0.06) 5px,
+                    rgba(255, 255, 255, 0.06) 7px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 9px,
+                    rgba(255, 255, 255, 0.09) 9px,
+                    rgba(255, 255, 255, 0.09) 11px
+                );
+        }
+
+        .skyscraper7 {
+            left: 92%;
+            width: 40px;
+            height: 185px;
+        }
+
+        .skyscraper7::before {
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 6px,
+                    rgba(255, 255, 255, 0.07) 6px,
+                    rgba(255, 255, 255, 0.07) 8px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 10px,
+                    rgba(255, 255, 255, 0.1) 10px,
+                    rgba(255, 255, 255, 0.1) 12px
+                );
+        }
+
+        .skyscraper8 {
+            left: 15%;
+            width: 30px;
+            height: 150px;
+        }
+
+        .skyscraper8::before {
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 4px,
+                    rgba(255, 255, 255, 0.05) 4px,
+                    rgba(255, 255, 255, 0.05) 6px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 8px,
+                    rgba(255, 255, 255, 0.08) 8px,
+                    rgba(255, 255, 255, 0.08) 10px
+                );
+        }
+
+        .skyscraper9 {
+            left: 29%;
+            width: 45px;
+            height: 175px;
+        }
+
+        .skyscraper9::before {
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 7px,
+                    rgba(255, 255, 255, 0.08) 7px,
+                    rgba(255, 255, 255, 0.08) 9px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 11px,
+                    rgba(255, 255, 255, 0.11) 11px,
+                    rgba(255, 255, 255, 0.11) 13px
+                );
+        }
+
+        .skyscraper10 {
+            left: 43%;
+            width: 25px;
+            height: 130px;
+        }
+
+        .skyscraper10::before {
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 3px,
+                    rgba(255, 255, 255, 0.04) 3px,
+                    rgba(255, 255, 255, 0.04) 5px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 6px,
+                    rgba(255, 255, 255, 0.07) 6px,
+                    rgba(255, 255, 255, 0.07) 8px
+                );
+        }
+
+        .floor {
+            position: absolute;
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+            border: 3px solid #654321;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            z-index: 5;
+        }
+
+        .floor::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50%;
+            height: 50%;
+            background: linear-gradient(135deg, #87CEEB 0%, #B0E0E6 100%);
+            border: 2px solid #4682B4;
+            border-radius: 2px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .floor::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 15%;
+            height: 15%;
+            background: #4682B4;
+            border-radius: 1px;
+        }
+
+        .floor.dropping {
+            animation: dropAnimation 0.5s ease-in;
+        }
+
+        .floor.perfect {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            border-color: #1e8449;
+            animation: perfectPulse 0.6s ease;
+        }
+
+        .floor.perfect::before {
+            background: linear-gradient(135deg, #87CEEB 0%, #B0E0E6 100%);
+        }
+
+        .floor.good {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            border-color: #d68910;
+        }
+
+        .floor.good::before {
+            background: linear-gradient(135deg, #87CEEB 0%, #B0E0E6 100%);
+        }
+
+        .floor.bad {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            border-color: #a93226;
+            animation: badShake 0.6s ease;
+        }
+
+        .floor.bad::before {
+            background: linear-gradient(135deg, #87CEEB 0%, #B0E0E6 100%);
+        }
+
+        .falling-floor {
+            position: absolute;
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+            border: 3px solid #654321;
+            border-radius: 4px;
+            width: 60px;
+            height: 60px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            top: 100px;
+            z-index: 5;
+        }
+
+        .falling-floor::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50%;
+            height: 50%;
+            background: linear-gradient(135deg, #87CEEB 0%, #B0E0E6 100%);
+            border: 2px solid #4682B4;
+            border-radius: 2px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .falling-floor::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 15%;
+            height: 15%;
+            background: #4682B4;
+            border-radius: 1px;
+        }
+
+        .rope {
+            position: absolute;
+            width: 3px;
+            background: linear-gradient(to bottom, #8B4513, #654321);
+            border-radius: 2px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+            z-index: 4;
+            animation: ropeOscillate 2s ease-in-out infinite;
+        }
+
+        .rope::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: -2px;
+            width: 7px;
+            height: 7px;
+            background: #654321;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+            border: 2px solid #8B4513;
+        }
+
+        .rope::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: -2px;
+            width: 7px;
+            height: 7px;
+            background: #654321;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+            border: 2px solid #8B4513;
+        }
+
+        .target-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: #e74c3c;
+            animation: targetPulse 1s infinite;
+            z-index: 6;
+        }
+
+        .guideline {
+            position: absolute;
+            width: 2px;
+            height: 100px;
+            background: linear-gradient(to bottom, #e74c3c, transparent);
+            animation: guidelinePulse 1.5s infinite;
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        .guideline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -3px;
+            width: 8px;
+            height: 8px;
+            background: #e74c3c;
+            border-radius: 50%;
+            animation: guidelineDot 1.5s infinite;
+        }
+
+        .guideline::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: -3px;
+            width: 8px;
+            height: 8px;
+            background: #e74c3c;
+            border-radius: 50%;
+            animation: guidelineDot 1.5s infinite;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+        }
+
+        .drop-btn {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+
+        .drop-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(39, 174, 96, 0.3);
+        }
+
+        .drop-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .result-message {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result-message.perfect {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #27ae60;
+        }
+
+        .result-message.good {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffc107;
+        }
+
+        .result-message.bad {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #e74c3c;
+        }
+
+        .game-over {
+            display: none;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .game-over h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(39, 174, 96, 0.3);
+        }
+
+        .milestone-message {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-weight: 600;
+            font-size: 1.1rem;
+            animation: milestonePulse 1s ease;
+            display: none;
+        }
+
+        @keyframes dropAnimation {
+            0% { transform: translateY(-50px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes targetPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes perfectPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes badShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes milestonePulse {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes guidelinePulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes guidelineDot {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        @keyframes cloudFloat {
+            0% { transform: translateX(-100px); }
+            100% { transform: translateX(calc(100vw + 100px)); }
+        }
+
+        @keyframes cloudFloat2 {
+            0% { transform: translateX(calc(100vw + 100px)); }
+            100% { transform: translateX(-100px); }
+        }
+
+                 @keyframes ropeOscillate {
+             0%, 100% { transform: rotate(-5deg); }
+             50% { transform: rotate(5deg); }
+         }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .registration-form {
+                max-width: 100%;
+                padding: 0 10px;
+            }
+            
+            .registration-form h2 {
+                font-size: 1.5rem;
+            }
+            
+            .game-area {
+                height: 300px;
+            }
+            
+            .score-board {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🏗️ Tower Builder</h1>
+        <p class="subtitle">Drop floors to build the tallest tower! Timing is everything!</p>
+        
+        <div class="registration-form" id="registrationForm">
+            <h2>Welcome to Tower Builder! 🎉</h2>
+            <p>Please enter your details to start building:</p>
+            
+            <form id="userForm">
+                <div class="form-group">
+                    <label for="userName">Name:</label>
+                    <input type="text" id="userName" name="userName" required placeholder="Enter your name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="userAge">Age:</label>
+                    <input type="number" id="userAge" name="userAge" required placeholder="Enter your age" min="1" max="120">
+                </div>
+                
+                <div class="form-group">
+                    <label for="userEmail">Email:</label>
+                    <input type="email" id="userEmail" name="userEmail" required placeholder="Enter your email">
+                </div>
+                
+                <button type="submit" class="start-btn">Start Building</button>
+            </form>
+        </div>
+
+        <div class="game-interface" id="gameInterface" style="display: none;">
+            <div class="player-info">
+                <p>Welcome, <span id="playerName">Builder</span>! 🏗️</p>
+            </div>
+
+            <div class="milestone-message" id="milestoneMessage"></div>
+            
+            <div class="score-board">
+                <div class="score-item">Floors: <span id="floorCount">0</span></div>
+                <div class="score-item">Height: <span id="towerHeight">0</span>m</div>
+                <div class="score-item">Perfect: <span id="perfectCount">0</span></div>
+            </div>
+
+            <div class="instructions">
+                <strong>How to play:</strong> Click "DROP FLOOR" when the falling floor aligns with the red target line on the tower below. Perfect alignment gives bonus points!
+            </div>
+
+            <div class="game-area" id="gameArea">
+                <div class="sky-background"></div>
+                <div class="clouds"></div>
+                <div class="clouds2"></div>
+                                 <div class="skyscrapers">
+                     <div class="skyscraper skyscraper1"></div>
+                     <div class="skyscraper skyscraper2"></div>
+                     <div class="skyscraper skyscraper3"></div>
+                     <div class="skyscraper skyscraper4"></div>
+                     <div class="skyscraper skyscraper5"></div>
+                     <div class="skyscraper skyscraper6"></div>
+                     <div class="skyscraper skyscraper7"></div>
+                     <div class="skyscraper skyscraper8"></div>
+                     <div class="skyscraper skyscraper9"></div>
+                     <div class="skyscraper skyscraper10"></div>
+                     <div class="skyscraper-spire skyscraper-spire1"></div>
+                     <div class="skyscraper-spire skyscraper-spire2"></div>
+                     <div class="skyscraper-spire skyscraper-spire3"></div>
+                 </div>
+                <div class="target-line" id="targetLine" style="top: 350px;"></div>
+                <div class="guideline" id="guideline" style="left: 50%; top: 0px;"></div>
+                <div class="rope" id="rope" style="left: 50%; top: 0px; height: 100px;"></div>
+                <div class="falling-floor" id="fallingFloor" style="left: 46%; top: 100px;"></div>
+            </div>
+
+            <div class="controls">
+                <button class="drop-btn" id="dropBtn">DROP FLOOR</button>
+            </div>
+
+            <div class="result-message" id="resultMessage"></div>
+
+            <div class="game-over" id="gameOver">
+                <h2>Game Over!</h2>
+                <p>Final Tower Height: <span id="finalHeight">0</span>m</p>
+                <p>Total Floors: <span id="finalFloors">0</span></p>
+                <p>Perfect Drops: <span id="finalPerfect">0</span></p>
+                <p id="gameOverMessage">Great building! Ready to build again?</p>
+                <button class="restart-btn" id="restartBtn">Build Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class TowerBuilder {
+            constructor() {
+                this.floorCount = 0;
+                this.towerHeight = 0;
+                this.perfectCount = 0;
+                this.gameActive = true;
+                this.userData = null;
+                                 this.fallingSpeed = 0.2; // Slightly slower for better control
+                this.fallingDirection = 1;
+                this.fallingPosition = 50;
+                this.targetPosition = 50;
+                this.animationId = null;
+                this.dropCooldown = false;
+                this.oscillationTime = 0;
+                
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.showRegistrationForm();
+            }
+
+            showRegistrationForm() {
+                document.getElementById('registrationForm').style.display = 'block';
+                document.getElementById('gameInterface').style.display = 'none';
+            }
+
+            startGame(userData) {
+                this.userData = userData;
+                document.getElementById('registrationForm').style.display = 'none';
+                document.getElementById('gameInterface').style.display = 'block';
+                document.getElementById('playerName').textContent = userData.name;
+                
+                this.showMilestoneMessage(`Welcome ${userData.name}! Ready to build the tallest tower? Let's go! 🏗️`);
+                
+                this.updateDisplay();
+                this.startFallingAnimation();
+            }
+
+            setupEventListeners() {
+                document.getElementById('userForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleRegistration();
+                });
+
+                document.getElementById('dropBtn').addEventListener('click', () => this.dropFloor());
+                document.getElementById('restartBtn').addEventListener('click', () => this.restartGame());
+            }
+
+            handleRegistration() {
+                const userName = document.getElementById('userName').value.trim();
+                const userAge = document.getElementById('userAge').value;
+                const userEmail = document.getElementById('userEmail').value.trim();
+
+                if (!userName || !userAge || !userEmail) {
+                    alert('Please fill in all fields!');
+                    return;
+                }
+
+                if (userAge < 1 || userAge > 120) {
+                    alert('Please enter a valid age between 1 and 120!');
+                    return;
+                }
+
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(userEmail)) {
+                    alert('Please enter a valid email address!');
+                    return;
+                }
+
+                const userData = {
+                    name: userName,
+                    age: parseInt(userAge),
+                    email: userEmail
+                };
+
+                this.startGame(userData);
+            }
+
+                         startFallingAnimation() {
+                 const fallingFloor = document.getElementById('fallingFloor');
+                 const rope = document.getElementById('rope');
+                 const guideline = document.getElementById('guideline');
+                 
+                 this.animateFalling = () => {
+                     if (!this.gameActive) return;
+                     
+                     this.oscillationTime += 0.02; // Slower oscillation for natural pendulum feel
+                     
+                     this.fallingPosition += this.fallingSpeed * this.fallingDirection;
+                     
+                     // Natural pendulum oscillation with visible swinging motion
+                     const pendulumAmplitude = 8; // Moderate amplitude for visible but controlled pendulum effect
+                     const pendulumFrequency = 1.5; // Natural pendulum frequency
+                     const oscillation = Math.sin(this.oscillationTime * pendulumFrequency) * pendulumAmplitude;
+                     const oscillatedPosition = this.fallingPosition + oscillation;
+                     
+                     if (this.fallingPosition >= 65 || this.fallingPosition <= 35) { // Controlled movement range
+                         this.fallingDirection *= -1;
+                     }
+                     
+                     rope.style.left = oscillatedPosition + '%';
+                     rope.style.height = '100px';
+                     rope.style.top = '0px';
+                     
+                     fallingFloor.style.left = (oscillatedPosition - 4) + '%';
+                     fallingFloor.style.top = '100px';
+                     
+                     // Update guideline position to show optimal drop position
+                     guideline.style.left = this.targetPosition + '%';
+                     
+                     this.animationId = requestAnimationFrame(this.animateFalling);
+                 };
+                 
+                 this.animateFalling();
+             }
+
+            dropFloor() {
+                if (!this.gameActive || this.dropCooldown) return;
+                
+                this.dropCooldown = true;
+                document.getElementById('dropBtn').disabled = true;
+                
+                const accuracy = Math.abs(this.fallingPosition - this.targetPosition);
+                let result = 'bad';
+                let message = 'Miss! The floor fell off! 😔';
+                let points = 0;
+                
+                                 if (accuracy <= 2) {
+                     result = 'perfect';
+                     message = 'Perfect drop! 🎉';
+                     points = 10;
+                     this.perfectCount++;
+                 } else if (accuracy <= 5) {
+                     result = 'good';
+                     message = 'Good drop! 👍';
+                     points = 5;
+                 } else {
+                     message = 'Poor alignment! The tower is unstable! 😱';
+                     this.gameActive = false;
+                 }
+                
+                // Hide the dropping rope immediately when floor is dropped
+                const droppingRope = document.getElementById('rope');
+                droppingRope.style.display = 'none';
+                
+                this.createFloor(result);
+                
+                this.floorCount++;
+                this.towerHeight += 60;
+                
+                this.targetPosition = this.fallingPosition;
+                
+                this.showResult(message, result);
+                
+                this.checkMilestones();
+                
+                this.updateDisplay();
+                
+                setTimeout(() => {
+                    if (this.gameActive) {
+                        this.dropCooldown = false;
+                        document.getElementById('dropBtn').disabled = false;
+                        document.getElementById('resultMessage').style.display = 'none';
+                        // Show the rope again for the next floor
+                        droppingRope.style.display = 'block';
+                    } else {
+                        this.gameOver();
+                    }
+                }, 1500);
+            }
+
+            createFloor(result) {
+                const gameArea = document.getElementById('gameArea');
+                const floor = document.createElement('div');
+                floor.className = `floor ${result}`;
+                floor.style.width = '60px';
+                floor.style.height = '60px';
+                floor.style.left = (this.fallingPosition - 4) + '%';
+                floor.style.bottom = this.towerHeight + 'px';
+                
+                gameArea.appendChild(floor);
+                
+                document.getElementById('targetLine').style.bottom = (this.towerHeight + 60) + 'px';
+                
+                // Update guideline height to match new tower height
+                document.getElementById('guideline').style.height = (this.towerHeight + 100) + 'px';
+                
+                // No ropes added to floors - they disappear when dropped
+                
+                // Remove bottom floor if tower gets too tall (more than 6 floors visible)
+                this.removeBottomFloor();
+            }
+
+            // Ropes are no longer added to floors - they disappear when dropped
+
+            showResult(message, type) {
+                const resultMessage = document.getElementById('resultMessage');
+                resultMessage.textContent = message;
+                resultMessage.className = `result-message ${type}`;
+                resultMessage.style.display = 'block';
+            }
+
+            removeBottomFloor() {
+                const gameArea = document.getElementById('gameArea');
+                const floors = gameArea.querySelectorAll('.floor');
+                
+                // If we have more than 3 floors, eliminate the bottom floor (elevator effect)
+                if (floors.length > 3) {
+                    // Find the bottom floor (lowest bottom position)
+                    let bottomFloor = null;
+                    let lowestPosition = Infinity;
+                    
+                    floors.forEach(floor => {
+                        const bottomPos = parseInt(floor.style.bottom);
+                        if (bottomPos < lowestPosition) {
+                            lowestPosition = bottomPos;
+                            bottomFloor = floor;
+                        }
+                    });
+                    
+                    // Remove the bottom floor completely (elevator effect)
+                    if (bottomFloor) {
+                        bottomFloor.remove();
+                    }
+                    
+                    // Move all remaining floors down by 60px (elevator moving up)
+                    floors.forEach(floor => {
+                        if (floor !== bottomFloor) {
+                            const currentBottom = parseInt(floor.style.bottom);
+                            floor.style.bottom = (currentBottom - 60) + 'px';
+                        }
+                    });
+                    
+                    // Adjust target line and guideline down by 60px
+                    const targetLine = document.getElementById('targetLine');
+                    const guideline = document.getElementById('guideline');
+                    
+                    const currentTargetBottom = parseInt(targetLine.style.bottom);
+                    targetLine.style.bottom = (currentTargetBottom - 60) + 'px';
+                    
+                    const currentGuidelineHeight = parseInt(guideline.style.height);
+                    guideline.style.height = (currentGuidelineHeight - 60) + 'px';
+                    
+                    // Reduce tower height by 60px
+                    this.towerHeight -= 60;
+                }
+            }
+
+            checkMilestones() {
+                const milestoneMessage = document.getElementById('milestoneMessage');
+                
+                milestoneMessage.style.display = 'none';
+                
+                if (this.floorCount === 5) {
+                    this.showMilestoneMessage("🎉 Amazing! 5 floors built! You're getting the hang of this! 🏗️");
+                } else if (this.floorCount === 10) {
+                    this.showMilestoneMessage("🌟 Fantastic! 10 floors! Your tower is growing! 📈");
+                } else if (this.floorCount === 15) {
+                    this.showMilestoneMessage("🏆 Incredible! 15 floors! You're a master builder! 👷");
+                } else if (this.floorCount === 20) {
+                    this.showMilestoneMessage("🚀 Phenomenal! 20 floors! This tower is reaching the sky! 🌟");
+                } else if (this.floorCount === 25) {
+                    this.showMilestoneMessage("💎 Diamond Builder! 25 floors! You're unstoppable! 💎");
+                } else if (this.floorCount === 30) {
+                    this.showMilestoneMessage("👑 Royal Architect! 30 floors! Bow down to the tower master! 👑");
+                } else if (this.floorCount % 10 === 0 && this.floorCount > 30) {
+                    this.showMilestoneMessage(`🎯 ${this.floorCount} floors! You're breaking all records! 🎯`);
+                }
+            }
+
+            showMilestoneMessage(message) {
+                const milestoneMessage = document.getElementById('milestoneMessage');
+                milestoneMessage.textContent = message;
+                milestoneMessage.style.display = 'block';
+                
+                setTimeout(() => {
+                    milestoneMessage.style.display = 'none';
+                }, 4000);
+            }
+
+            updateDisplay() {
+                document.getElementById('floorCount').textContent = this.floorCount;
+                document.getElementById('towerHeight').textContent = this.towerHeight;
+                document.getElementById('perfectCount').textContent = this.perfectCount;
+            }
+
+            gameOver() {
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                }
+                
+                document.getElementById('finalHeight').textContent = this.towerHeight;
+                document.getElementById('finalFloors').textContent = this.floorCount;
+                document.getElementById('finalPerfect').textContent = this.perfectCount;
+                
+                const gameOverMessage = document.getElementById('gameOverMessage');
+                let message = 'Great building! Ready to build again?';
+                
+                if (this.floorCount >= 30) {
+                    message = '🏆 Outstanding building! You\'re a true tower master! 🏆';
+                } else if (this.floorCount >= 20) {
+                    message = '🌟 Excellent work! Your tower reached impressive heights! 🌟';
+                } else if (this.floorCount >= 10) {
+                    message = '💪 Good job! Keep practicing and you\'ll build even higher! 💪';
+                } else if (this.perfectCount >= 5) {
+                    message = '🎯 Nice precision! Your perfect drops show great skill! 🎯';
+                }
+                
+                gameOverMessage.textContent = message;
+                
+                document.getElementById('gameOver').style.display = 'block';
+                document.getElementById('dropBtn').style.display = 'none';
+            }
+
+                         restartGame() {
+                 // Cancel any existing animation first
+                 if (this.animationId) {
+                     cancelAnimationFrame(this.animationId);
+                     this.animationId = null;
+                 }
+                 
+                 const gameArea = document.getElementById('gameArea');
+                 const floors = gameArea.querySelectorAll('.floor');
+                 floors.forEach(floor => floor.remove());
+                 
+                 // Reset all game state
+                 this.floorCount = 0;
+                 this.towerHeight = 0;
+                 this.perfectCount = 0;
+                 this.gameActive = true;
+                 this.fallingPosition = 50;
+                 this.targetPosition = 50;
+                 this.dropCooldown = false;
+                 this.oscillationTime = 0;
+                 this.fallingDirection = 1;
+                 
+                 // Reset UI elements
+                 document.getElementById('gameOver').style.display = 'none';
+                 document.getElementById('dropBtn').style.display = 'inline-block';
+                 document.getElementById('dropBtn').disabled = false;
+                 document.getElementById('resultMessage').style.display = 'none';
+                 
+                 // Reset visual elements to starting positions
+                 document.getElementById('targetLine').style.bottom = '350px';
+                 document.getElementById('fallingFloor').style.left = '46%';
+                 document.getElementById('fallingFloor').style.top = '100px';
+                 document.getElementById('rope').style.left = '50%';
+                 document.getElementById('rope').style.height = '100px';
+                 document.getElementById('rope').style.display = 'block';
+                 document.getElementById('guideline').style.left = '50%';
+                 document.getElementById('guideline').style.height = '100px';
+                 
+                 this.updateDisplay();
+                 
+                 // Force restart the animation immediately
+                 this.startFallingAnimation();
+             }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new TowerBuilder();
+        });
+    </script>
+</body>
+</html>
